@@ -43,6 +43,10 @@ export class Board {
     return board;
   }
 
+  public toggleTurn(): void {
+    this.turn = this.turn === 'white' ? 'black' : 'white';
+  }
+
   public getPiece(row: number, col: number): Square {
     if (!this.isValidPosition(row, col)) {
       throw new Error(`Invalid position: (${row}, ${col})`);

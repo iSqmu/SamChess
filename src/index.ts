@@ -1,21 +1,24 @@
 import { Board } from './board/board';
-import { generatePawnMoves } from './moves/generators/PawnMoves';
-import { generateKnightMoves } from './moves/generators/KnightMoves';
-import { generateBishopMoves } from './moves/generators/BishopMoves';
-import { generateRookMoves } from './moves/generators/RookMoves';
+import { MoveExecutor } from './moves/Move';
+import { generatePseudoLegalMoves } from './moves/MoveGenerator';
 
 const board = new Board();
+const moveExecutor = new MoveExecutor();
 
 console.log('Welcome to SamChess!');
 
-board.setPiece(3, 5, {
-  type: 'pawn',
-  color: 'white',
+const moves = generatePseudoLegalMoves(board, board.getTurn());
+
+console.log(`Turn: ${board.getTurn()}`);
+console.log('Available moves:');
+moves.forEach((move, index) => {
+  console.log(
+    `${index}: (${move.from.row}, ${move.from.col}) -> (${move.to.row}, ${move.to.col})`,
+  );
 });
 
+moveExecutor.makeMove(moves[16], board);
 board.printBoard();
 
-const [row, col] = board.translateCoordinate('d3');
-// console.log(generatePawnMoves({ row, col }, board, 'white'));
-// console.log(generateKnightMoves({ row, col }, board, 'white'));
-console.log(generateRookMoves({ row, col }, board, 'white'));
+moveExecutor.undoMove(board);
+board.printBoard();
