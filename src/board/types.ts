@@ -8,6 +8,13 @@ export type PieceType =
   | 'queen'
   | 'king';
 
+export interface CastleRights {
+  whiteKingSide: boolean;
+  whiteQueenSide: boolean;
+  blackKingSide: boolean;
+  blackQueenSide: boolean;
+}
+
 export interface Piece {
   type: PieceType;
   color: Color;

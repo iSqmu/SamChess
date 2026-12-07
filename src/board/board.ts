@@ -1,4 +1,11 @@
-import { BoardState, Color, Piece, PieceType, Square } from './types';
+import {
+  BoardState,
+  CastleRights,
+  Color,
+  Piece,
+  PieceType,
+  Square,
+} from './types';
 
 import { createPiece, PIECE_SYMBOLS } from './pieces';
 import { Position } from '../moves/types';
@@ -43,6 +50,23 @@ export class Board {
     }
 
     return board;
+  }
+
+  //! Castling
+
+  private castlingRights: CastleRights = {
+    whiteKingSide: true,
+    whiteQueenSide: true,
+    blackKingSide: true,
+    blackQueenSide: true,
+  };
+
+  public getCastlingRights(): CastleRights {
+    return { ...this.castlingRights };
+  }
+
+  public setCastlingRights(rights: CastleRights): void {
+    this.castlingRights = { ...rights };
   }
 
   public toggleTurn(): void {

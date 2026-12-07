@@ -1,11 +1,12 @@
 import { Board } from '../board/board';
-import { Color, Square } from '../board/types';
+import { CastleRights, Color, Square } from '../board/types';
 import { Move, Position } from './types';
 
 export interface MoveHistory {
   move: Move;
   capturedPiece: Square | null;
   previousEnPassantTarget: Position | null;
+  previousCastlingRights: CastleRights;
   previousTurn: Color;
 }
 
@@ -29,8 +30,61 @@ export class MoveExecutor {
       move,
       capturedPiece: capturedPiece || null,
       previousEnPassantTarget: board.getEnPassantTarget(),
+      previousCastlingRights: board.getCastlingRights(),
       previousTurn: board.getTurn(),
     });
+
+    //? Enroque
+
+    if (move.isCastling) {
+      const row = move.from.row;
+      if (move.to.col === 6) {
+        const rook = board.getPiece(row, 7);
+        board.setPiece(row, 5, rook);
+        board.setPiece(row, 7, null);
+      } else if (move.to.col === 2) {
+        const rook = board.getPiece(row, 0);
+        board.setPiece(row, 3, rook);
+        board.setPiece(row, 0, null);
+      }
+    }
+
+    const rights = board.getCastlingRights();
+    if (movingPiece.type === 'king') {
+      if (movingPiece.color === 'white') {
+        rights.whiteKingSide = false;
+        rights.whiteQueenSide = false;
+      } else {
+        rights.blackKingSide = false;
+        rights.blackQueenSide = false;
+      }
+    }
+
+    if (
+      (move.from.row === 7 && move.from.col === 7) ||
+      (move.to.row === 7 && move.to.col === 7)
+    ) {
+      rights.whiteKingSide = false;
+    }
+    if (
+      (move.from.row === 7 && move.from.col === 0) ||
+      (move.to.row === 7 && move.to.col === 0)
+    ) {
+      rights.whiteQueenSide = false;
+    }
+    if (
+      (move.from.row === 0 && move.from.col === 7) ||
+      (move.to.row === 0 && move.to.col === 0)
+    ) {
+      rights.blackKingSide = false;
+    }
+    if (
+      (move.from.row === 0 && move.from.col === 0) ||
+      (move.to.row === 0 && move.to.col === 0)
+    ) {
+      rights.blackQueenSide = false;
+    }
+    board.setCastlingRights(rights);
 
     //? Determinar promoción y colocar la pieza correspondiente en la posición de destino
     const placedPiece = move.promotion
@@ -78,7 +132,7 @@ export class MoveExecutor {
     board.setPiece(move.from.row, move.from.col, movedPiece);
 
     //! (2) Restaurar la pieza capturada (si la hubo) a su posición original
-    if(move.isEnPassant){
+    if (move.isEnPassant) {
       board.setPiece(move.to.row, move.to.col, null);
       board.setPiece(move.from.row, move.to.col, capturedPiece);
     } else {
@@ -87,7 +141,21 @@ export class MoveExecutor {
 
     board.setEnPassantTarget(previousEnPassantTarget);
 
-    //! (3) Restaurar el turno
+    //! (3) Restaurar enroque
+    if (move.isCastling) {
+      const row = move.from.row;
+      if (move.to.col === 6) {
+        const rook = board.getPiece(row, 5);
+        board.setPiece(row, 7, rook);
+        board.setPiece(row, 5, null);
+      } else if (move.to.col === 2) {
+        const rook = board.getPiece(row, 3);
+        board.setPiece(row, 0, rook);
+        board.setPiece(row, 3, null);
+      }
+    }
+
+    //! (4) Restaurar el turno
     board.toggleTurn();
 
     return lastState;

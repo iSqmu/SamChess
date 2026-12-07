@@ -23,7 +23,7 @@ function pushPawnMove(
       from,
       to,
     });
-  }
+  } 
 }
 
 export function generatePawnMoves(
