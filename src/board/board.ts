@@ -90,7 +90,7 @@ export class Board {
   }
 
   public printBoard(): void {
-    console.log('\n a b c d e f g h');
+    console.log('\n  a b c d e f g h');
     for (let row = 0; row < 8; row++) {
       let rowString = `${8 - row} `;
       for (let col = 0; col < 8; col++) {
