@@ -1,10 +1,12 @@
 import { BoardState, Color, Piece, PieceType, Square } from './types';
 
 import { createPiece, PIECE_SYMBOLS } from './pieces';
+import { Position } from '../moves/types';
 
 export class Board {
   private board: BoardState;
   private turn: Color;
+  private enPassantTarget: Position | null = null;
 
   constructor() {
     this.board = this.createInitialBoard();
@@ -111,6 +113,14 @@ export class Board {
     const colIndex = col.charCodeAt(0) - 'a'.charCodeAt(0);
     const rowIndex = 8 - parseInt(row);
     return [rowIndex, colIndex];
+  }
+
+  public getEnPassantTarget(): Position | null {
+    return this.enPassantTarget;
+  }
+
+  public setEnPassantTarget(position: Position | null): void {
+    this.enPassantTarget = position;
   }
 
   //! TEMPORAL

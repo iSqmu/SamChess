@@ -1,10 +1,11 @@
 import { Board } from '../board/board';
 import { Color, Square } from '../board/types';
-import { Move } from './types';
+import { Move, Position } from './types';
 
 export interface MoveHistory {
   move: Move;
   capturedPiece: Square | null;
+  previousEnPassantTarget: Position | null;
   previousTurn: Color;
 }
 
@@ -19,20 +20,43 @@ export class MoveExecutor {
       );
     }
 
-    const capturedPiece = board.getPiece(move.to.row, move.to.col);
+    const capturedPiece = move.isEnPassant
+      ? board.getPiece(move.from.row, move.to.col)
+      : board.getPiece(move.to.row, move.to.col);
 
     //! (1) Guardar el estado antes de modificar el tablero
     this.history.push({
       move,
       capturedPiece: capturedPiece || null,
+      previousEnPassantTarget: board.getEnPassantTarget(),
       previousTurn: board.getTurn(),
     });
 
+    //? Determinar promoción y colocar la pieza correspondiente en la posición de destino
+    const placedPiece = move.promotion
+      ? { type: move.promotion, color: movingPiece.color }
+      : movingPiece;
+
     //! (2) Mover la pieza en el tablero
-    board.setPiece(move.to.row, move.to.col, movingPiece);
+    board.setPiece(move.to.row, move.to.col, placedPiece);
     board.setPiece(move.from.row, move.from.col, null);
 
-    //! (3) Cambiar el turno
+    if (move.isEnPassant) {
+      board.setPiece(move.from.row, move.to.col, null);
+    }
+
+    //! (3) Actualizar casilla objetivo de en passant para el siguiente turno
+    if (
+      movingPiece.type === 'pawn' &&
+      Math.abs(move.to.row - move.from.row) === 2
+    ) {
+      const midRow = (move.from.row + move.to.row) / 2;
+      board.setEnPassantTarget({ row: midRow, col: move.from.col });
+    } else {
+      board.setEnPassantTarget(null);
+    }
+
+    //! (4) Cambiar el turno
     board.toggleTurn();
   }
 
@@ -42,14 +66,26 @@ export class MoveExecutor {
       return undefined;
     }
 
-    const { move, capturedPiece } = lastState;
-    const movingPiece = board.getPiece(move.to.row, move.to.col);
+    const { move, capturedPiece, previousEnPassantTarget } = lastState;
+    const movedPiece = board.getPiece(move.to.row, move.to.col);
+
+    //! (0) Verificar si hubo promoción y restaurar la pieza original si es necesario
+    const originalPiece = move.promotion
+      ? { type: 'pawn', color: movedPiece?.color }
+      : movedPiece;
 
     //! (1) Restaurar la pieza movida a su posición original
-    board.setPiece(move.from.row, move.from.col, movingPiece);
+    board.setPiece(move.from.row, move.from.col, movedPiece);
 
     //! (2) Restaurar la pieza capturada (si la hubo) a su posición original
-    board.setPiece(move.to.row, move.to.col, capturedPiece);
+    if(move.isEnPassant){
+      board.setPiece(move.to.row, move.to.col, null);
+      board.setPiece(move.from.row, move.to.col, capturedPiece);
+    } else {
+      board.setPiece(move.to.row, move.to.col, capturedPiece);
+    }
+
+    board.setEnPassantTarget(previousEnPassantTarget);
 
     //! (3) Restaurar el turno
     board.toggleTurn();
