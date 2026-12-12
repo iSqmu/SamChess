@@ -133,6 +133,9 @@ export function getLegalMoves(board: Board, color: Color): Move[] {
     executor.makeMove(move, board);
     if (!isKingInCheck(board, color)) {
       legalMoves.push(move);
+      console.log(
+        `Legal move found: ${move.from.row},${move.from.col} to ${move.to.row},${move.to.col}`,
+      );
     }
     executor.undoMove(board);
   }

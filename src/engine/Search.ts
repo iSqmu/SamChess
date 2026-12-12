@@ -3,7 +3,7 @@ import { PieceType } from '../board/types';
 import { Move } from '../moves/types';
 import { MoveExecutor } from '../moves/Move';
 import { getLegalMoves, isKingInCheck } from '../moves/MoveValidator';
-import { evaluateBoard } from './evaluator';
+import { evaluateBoard } from './Evaluator';
 
 const MATE_SCORE = 1000000;
 const ORDER_PIECE_VALUE: Record<PieceType, number> = {

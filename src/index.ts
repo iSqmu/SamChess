@@ -2,6 +2,7 @@ import { Board } from './board/board';
 import { MoveExecutor } from './moves/Move';
 import { Position, Move } from './moves/types';
 import { findBestMove } from './engine/Search';
+import { runPerftBenchmark } from './util/perft';
 
 // Helper rápido para imprimir coordenadas legibles (ej. {row: 6, col: 4} -> "e2")
 function toAlgebraic(pos: Position): string {
@@ -78,3 +79,5 @@ for (let turn = 1; turn <= 6; turn++) {
 
 console.log('\nTablero tras 6 medias jugadas:');
 gameBoard.printBoard();
+
+runPerftBenchmark(4);
