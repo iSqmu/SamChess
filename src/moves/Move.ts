@@ -120,18 +120,25 @@ export class MoveExecutor {
       return undefined;
     }
 
-    const { move, capturedPiece, previousEnPassantTarget } = lastState;
+    const {
+      move,
+      capturedPiece,
+      previousEnPassantTarget,
+      previousCastlingRights,
+    } = lastState;
+
     const movedPiece = board.getPiece(move.to.row, move.to.col);
 
-    //! (0) Verificar si hubo promoción y restaurar la pieza original si es necesario
-    const originalPiece = move.promotion
-      ? { type: 'pawn', color: movedPiece?.color }
-      : movedPiece;
+    //! (0) Si hubo promoción, restaurar el peón original
+    const originalPiece: Square | null =
+      move.promotion && movedPiece
+        ? { type: 'pawn', color: movedPiece.color }
+        : movedPiece;
 
-    //! (1) Restaurar la pieza movida a su posición original
-    board.setPiece(move.from.row, move.from.col, movedPiece);
+    //! (1) Restaurar la pieza original a su casilla de salida
+    board.setPiece(move.from.row, move.from.col, originalPiece);
 
-    //! (2) Restaurar la pieza capturada (si la hubo) a su posición original
+    //! (2) Restaurar la pieza capturada (si la hubo)
     if (move.isEnPassant) {
       board.setPiece(move.to.row, move.to.col, null);
       board.setPiece(move.from.row, move.to.col, capturedPiece);
@@ -139,9 +146,7 @@ export class MoveExecutor {
       board.setPiece(move.to.row, move.to.col, capturedPiece);
     }
 
-    board.setEnPassantTarget(previousEnPassantTarget);
-
-    //! (3) Restaurar enroque
+    //! (3) Restaurar enroque (devolver la torre a su esquina)
     if (move.isCastling) {
       const row = move.from.row;
       if (move.to.col === 6) {
@@ -155,13 +160,19 @@ export class MoveExecutor {
       }
     }
 
-    //! (4) Restaurar el turno
+    //! (4) Restaurar estado de en passant, derechos de enroque y turno
+    board.setEnPassantTarget(previousEnPassantTarget);
+    board.setCastlingRights(previousCastlingRights);
     board.toggleTurn();
 
     return lastState;
   }
 
-  public getHistory(): MoveHistory[] {
-    return this.history;
+  public undoSteps(board: Board, steps: number = 1): number {
+    const count = Math.min(steps, this.history.length);
+    for (let i = 0; i < count; i++) {
+      this.undoMove(board);
+    }
+    return count;
   }
 }
